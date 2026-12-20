@@ -1,5 +1,5 @@
 {
-/* ===== Club Ciclista Montanejos Mujeres · app ===== */
+/* ===== Club Ciclista Montanejos Woman · app ===== */
 const CFG=window.CCM||{};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -282,7 +282,7 @@ function vSOS(){
   $("sheet").classList.add("on");
   const ver=async()=>{const e=$("sosPos");e.textContent="Buscando tu ubicación…";try{const[la,lo,ac]=await posicion();e.innerHTML=`Estás en <b>${la}, ${lo}</b> (±${ac} m). Díselo al 112 si te lo piden.`;return[la,lo]}catch(err){e.textContent=err.message;return null}};
   ver();
-  $("sosUb").onclick=async()=>{const p=await ver();if(!p)return;const txt=`🆘 ${me.nombre||"Una socia"} del Club Ciclista Montanejos Mujeres necesita ayuda. Ubicación: https://maps.google.com/maps?q=${p[0]},${p[1]}`;
+  $("sosUb").onclick=async()=>{const p=await ver();if(!p)return;const txt=`🆘 ${me.nombre||"Una socia"} del Club Ciclista Montanejos Woman necesita ayuda. Ubicación: https://maps.google.com/maps?q=${p[0]},${p[1]}`;
     if(navigator.share){try{await navigator.share({text:txt});return}catch(_){}}location.href="https://wa.me/?text="+encodeURIComponent(txt)};
 }
 
@@ -403,7 +403,7 @@ function datosAnio(a,dev){const ys=D.salidas.filter(s=>s.fecha.startsWith(String
     fotos:D.fotos.filter(f=>String(f.creado||"").startsWith(String(a))&&(!dev||f.device===dev)).length,puertos:dev?D.puertos_hechos.filter(h=>h.device===dev).length:D.puertos_hechos.length}}
 function vResumen(){const a=new Date().getFullYear(),c=datosAnio(a),y=datosAnio(a,me.device),f=x=>Number(x||0).toLocaleString("es-ES");
   const slide=(e,big,t,sub,col)=>`<div class="wslide" style="background:${col}"><div class="we">${e}</div><div class="wbig${typeof big==="number"?"":" wtxt"}" data-n="${typeof big==="number"?big:""}">${typeof big==="number"?f(big):esc(big)}</div><div class="wt">${t}</div>${sub?`<div class="ws">${sub}</div>`:""}</div>`;
-  let h=`<div class="whead"><div style="font-size:14px;opacity:.9">Club Ciclista Montanejos Mujeres</div><div style="font-size:30px;font-weight:800;line-height:1.1">El año del club<br>${a}</div></div>
+  let h=`<div class="whead"><div style="font-size:14px;opacity:.9">Club Ciclista Montanejos Woman</div><div style="font-size:30px;font-weight:800;line-height:1.1">El año del club<br>${a}</div></div>
   <h2>Entre todos</h2><div class="wgrid">
   ${slide("🚴",c.n,"salidas","",`linear-gradient(135deg,#3f7a17,#72b43a)`)}
   ${slide("🛣",c.km,"km entre todas","sumando lo de cada uno",`linear-gradient(135deg,#1e6fd9,#5aa2f0)`)}
@@ -425,10 +425,10 @@ function vResumen(){const a=new Date().getFullYear(),c=datosAnio(a),y=datosAnio(
   $("view").innerHTML=h;
   $("view").querySelectorAll(".wbig[data-n]").forEach(el=>{const n=+el.dataset.n;if(!n)return;let t0=null;const st=ts=>{t0=t0||ts;const p=Math.min(1,(ts-t0)/900);el.textContent=f(Math.round(n*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
   $("wShare").onclick=async()=>{const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#3f7a17");g.addColorStop(1,"#1e6fd9");x.fillStyle=g;x.fillRect(0,0,1080,1350);
-    x.fillStyle="#fff";x.textAlign="center";x.font="600 44px Ubuntu,system-ui,sans-serif";x.fillText("Club Ciclista Montanejos Mujeres",540,120);x.font="800 96px Ubuntu,system-ui,sans-serif";x.fillText("Mi año "+a,540,250);x.font="500 52px Ubuntu,system-ui,sans-serif";x.fillText(me.nombre,540,330);
+    x.fillStyle="#fff";x.textAlign="center";x.font="600 44px Ubuntu,system-ui,sans-serif";x.fillText("Club Ciclista Montanejos Woman",540,120);x.font="800 96px Ubuntu,system-ui,sans-serif";x.fillText("Mi año "+a,540,250);x.font="500 52px Ubuntu,system-ui,sans-serif";x.fillText(me.nombre,540,330);
     [[f(y.n),"salidas"],[f(y.km),"km"],[f(y.des),"m de desnivel"],[f(y.puertos),"puertos"]].forEach(([v,t],i)=>{const cx=i%2?790:290,cy=520+Math.floor(i/2)*300;x.fillStyle="rgba(255,255,255,.18)";x.beginPath();x.roundRect(cx-220,cy-150,440,250,36);x.fill();x.fillStyle="#fff";x.font="800 120px Ubuntu,system-ui,sans-serif";x.fillText(v,cx,cy+10);x.font="500 46px Ubuntu,system-ui,sans-serif";x.fillText(t,cx,cy+75)});
     x.font="500 46px Ubuntu,system-ui,sans-serif";let yy=1140;if(y.bar){x.fillText("🥖 "+y.bar.nombre,540,yy);yy+=70}
-    cv.toBlob(async bl=>{const fi=new File([bl],"mi-año-"+a+".png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[fi]})){try{await navigator.share({files:[fi],text:"Mi año en el Club Ciclista Montanejos Mujeres 🚴"});return}catch(_){return}}const u=URL.createObjectURL(bl);const l=document.createElement("a");l.href=u;l.download=fi.name;document.body.appendChild(l);l.click();l.remove();toast("Imagen descargada")},"image/png")};
+    cv.toBlob(async bl=>{const fi=new File([bl],"mi-año-"+a+".png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[fi]})){try{await navigator.share({files:[fi],text:"Mi año en el Club Ciclista Montanejos Woman 🚴"});return}catch(_){return}}const u=URL.createObjectURL(bl);const l=document.createElement("a");l.href=u;l.download=fi.name;document.body.appendChild(l);l.click();l.remove();toast("Imagen descargada")},"image/png")};
 }
 
 /* ---------- GPX ---------- */
@@ -667,7 +667,7 @@ function recomendar(mod,g){
 /* ---------- listas del almuerzo ---------- */
 const telLimpio=t=>(t||"").replace(/[^\d+]/g,"");
 const waBar=t=>{const n=telLimpio(t).replace(/^\+?34/,"");return /^[67]\d{8}$/.test(n)?"https://wa.me/34"+n:null};
-function textoLista(l,b,ap){const tot=ap.reduce((n,a)=>n+(a.personas||1),0);return `Hola${b?", "+b.nombre:""}. Somos el Club Ciclista Montanejos Mujeres.\nEl ${fDia(l.fecha)}${l.hora?" hacia las "+l.hora:""} vamos a almorzar ${tot} persona${tot===1?"":"s"}:\n`+ap.map(a=>`· ${a.autor}${(a.personas||1)>1?" (x"+a.personas+")":""}${a.pedido?": "+a.pedido:""}`).join("\n")+"\n¡Gracias!"}
+function textoLista(l,b,ap){const tot=ap.reduce((n,a)=>n+(a.personas||1),0);return `Hola${b?", "+b.nombre:""}. Somos el Club Ciclista Montanejos Woman.\nEl ${fDia(l.fecha)}${l.hora?" hacia las "+l.hora:""} vamos a almorzar ${tot} persona${tot===1?"":"s"}:\n`+ap.map(a=>`· ${a.autor}${(a.personas||1)>1?" (x"+a.personas+")":""}${a.pedido?": "+a.pedido:""}`).join("\n")+"\n¡Gracias!"}
 function htmlListaAlm(lid,b,s){
   const l=D.listas.find(x=>x.id===lid)||{id:lid,fecha:s?.fecha,hora:null,cerrada:false};
   const ap=D.lista_apuntados.filter(a=>a.lista_id===lid),mio=ap.find(a=>a.device===me.device),tot=ap.reduce((n,a)=>n+(a.personas||1),0);
@@ -757,7 +757,7 @@ function vAvisosApp(){
   else pasos=`<ol><li>Pulsa <b>«Activar avisos»</b> y acepta el permiso del móvil.</li><li>Pulsa <b>«Probar aviso»</b>: te debe llegar uno en unos segundos.</li></ol>`;
   $("view").innerHTML=`<h2>Avisos de salidas</h2><div class="card"><p style="margin-top:0">Cuando alguien programa, cambia o cancela una salida, te llega un aviso al móvil. También avisamos la víspera si se espera lluvia.</p><b>${p.ios?"iPhone":p.android?"Android":"Este dispositivo"}${p.instalada?" · app instalada ✓":""}</b>${pasos}
   <div class="btns" style="margin-top:10px"><button class="btn p" data-act="push">${LS("ccmm-push")?"Avisos activados ✓ · reactivar":"Activar avisos"}</button><button class="btn" data-act="probar">Probar aviso</button></div><p class="err" id="pErr"></p></div>
-  <div class="card"><h3>Si no te llegan</h3><ul style="padding-left:20px;margin:6px 0 0"><li>iPhone: necesita iOS 16.4 o posterior y abrir la app desde el icono, no desde Safari.</li><li>Revisa Ajustes del móvil › Notificaciones › CCM Mujeres.</li><li>Quita el modo «No molestar» o «Concentración».</li><li>En Android, desactiva el ahorro de batería para Chrome.</li></ul></div>`;
+  <div class="card"><h3>Si no te llegan</h3><ul style="padding-left:20px;margin:6px 0 0"><li>iPhone: necesita iOS 16.4 o posterior y abrir la app desde el icono, no desde Safari.</li><li>Revisa Ajustes del móvil › Notificaciones › CCM Woman.</li><li>Quita el modo «No molestar» o «Concentración».</li><li>En Android, desactiva el ahorro de batería para Chrome.</li></ul></div>`;
 }
 
 /* ---------- bares ---------- */
@@ -1682,7 +1682,7 @@ async function accionPendiente(){const q=new URLSearchParams(location.search),ac
   try{if(acc==="coche")await irEnCoche(sid);else if(acc==="voy"){await setAsis(sid,"voy");toast("¡Apuntada!")}route()}catch(err){toast(err.message)}}
 async function setAsis(sid,estado,extra={}){const id=sid+":"+me.device,cur=D.asistencias.find(a=>a.id===id)||{};await ups("asistencias",{id,salida_id:sid,nombre:me.nombre,estado:estado||cur.estado,coche:cur.coche||false,plazas_coche:cur.plazas_coche||null,material:cur.material||null,...("primera" in cur?{primera:cur.primera||false}:{}),...extra});await recargar("asistencias")}
 function ics(s){const d=s.fecha.replace(/-/g,""),h=(s.hora||"08:00").replace(":","")+"00",b=bar(s.almuerzo_id);
-  const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CC Montanejos Mujeres//ES","BEGIN:VEVENT","UID:"+s.id+"@ccmontanejos-mujeres","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;TZID=Europe/Madrid:"+d+"T"+h,"DURATION:PT5H","SUMMARY:🚴 "+s.titulo,"LOCATION:"+(s.punto||"Montanejos").replace(/,/g,"\\,"),"DESCRIPTION:"+((b?"Almuerzo en "+b.nombre+". ":"")+location.href.split("#")[0]+"#salida-"+s.id).replace(/,/g,"\\,"),"BEGIN:VALARM","TRIGGER:-PT12H","ACTION:DISPLAY","DESCRIPTION:Mañana salida del club","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CC Montanejos Woman//ES","BEGIN:VEVENT","UID:"+s.id+"@ccmontanejos-mujeres","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;TZID=Europe/Madrid:"+d+"T"+h,"DURATION:PT5H","SUMMARY:🚴 "+s.titulo,"LOCATION:"+(s.punto||"Montanejos").replace(/,/g,"\\,"),"DESCRIPTION:"+((b?"Almuerzo en "+b.nombre+". ":"")+location.href.split("#")[0]+"#salida-"+s.id).replace(/,/g,"\\,"),"BEGIN:VALARM","TRIGGER:-PT12H","ACTION:DISPLAY","DESCRIPTION:Mañana salida del club","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="salida-"+s.fecha+".ics";document.body.appendChild(a);a.click();a.remove()}
 function compartir(txt){if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href="https://wa.me/?text="+encodeURIComponent(txt)}
 
@@ -1751,7 +1751,7 @@ document.addEventListener("click",async e=>{
    copiar(){navigator.clipboard?.writeText(location.href.split("#")[0]).then(()=>toast("Enlace copiado")).catch(()=>toast(location.href.split("#")[0]))},
    nuevoaviso(){$("pane").innerHTML=`<h2>Publicar en el tablón</h2><form class="f" id="fA"><label>Título<input id="aT" required maxlength="80"></label><label>Texto<textarea id="aX" maxlength="4000" rows="10"></textarea></label><label>Fecha límite (opcional)<input type="date" id="aL"></label><p class="muted" style="margin-top:-6px">Si pones fecha límite, la app avisará al móvil dos días antes.</p>${(me.junta||me.dev)?`<label class="row"><input type="checkbox" id="aF" style="width:auto"> Fijar arriba</label>`:""}<div class="btns"><button type="button" class="btn" data-close>Cancelar</button><button class="btn p">Publicar</button></div></form>`;$("sheet").classList.add("on");$("fA").onsubmit=async ev=>{ev.preventDefault();if($("aX").value.trim().length>1500)tocho();await ins("avisos",{titulo:$("aT").value.trim(),texto:$("aX").value.trim()||null,fijado:!!$("aF")?.checked,fecha_limite:$("aL").value||null,autor:me.nombre}).then(r=>avisaNuevo("tablon",r));cerrar();recargar("avisos")}},
    guardanombre(){me.nombre=$("aN").value.trim()||me.nombre;LS("ccmm-nombre",me.nombre);toast("Nombre guardado")},
-   invitar(){compartir("🚴 App del Club Ciclista Montanejos Mujeres: salidas, almuerzos y fotos.\n👉 "+location.href.split("#")[0]+"\nPídeme el código del club. Instálala en la pantalla de inicio para recibir los avisos de salidas.")},
+   invitar(){compartir("🚴 App del Club Ciclista Montanejos Woman: salidas, almuerzos y fotos.\n👉 "+location.href.split("#")[0]+"\nPídeme el código del club. Instálala en la pantalla de inicio para recibir los avisos de salidas.")},
    salir(){LS("ccmm-club",null);location.reload()}
   })[a]?.();
   }catch(err){toast(err.message)}
