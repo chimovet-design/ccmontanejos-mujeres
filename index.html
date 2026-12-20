@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Club Ciclista Montanejos Mujeres</title>
+<meta name="description" content="App del Club Ciclista Montanejos Mujeres: salidas de carretera, almuerzos, fotos y avisos.">
+<meta name="theme-color" content="#f9d3df">
+<meta property="og:title" content="Club Ciclista Montanejos Mujeres">
+<meta property="og:description" content="Salidas, quedadas, almuerzos y fotos del club.">
+<meta property="og:image" content="https://chimovet-design.github.io/ccmontanejos-mujeres/og.jpg">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CCM Mujeres">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div id="gate" class="gate">
+  <img src="logo-club.png" alt="Club Ciclista Montanejos Mujeres" class="glogo">
+  <form id="gForm">
+    <input id="gNom" placeholder="Tu nombre" required maxlength="40" autocomplete="name">
+    <input id="gTel" type="tel" inputmode="tel" placeholder="Tu móvil" autocomplete="tel" required>
+    <input id="gCod" placeholder="Código del grupo" required autocomplete="off">
+    <button type="submit" id="gBtn">Entrar</button>
+    <p class="gayuda">Solo se pide una vez en cada móvil. El código te lo da una compañera.</p>
+    <p class="err" id="gErr"></p>
+  </form>
+  <div class="ios" id="gIos" hidden></div>
+</div>
+
+<header class="top">
+  <button id="bAtras" class="atras" hidden aria-label="Volver atrás">‹ Atrás</button>
+  <img src="logo-club.png" alt="Club Ciclista Montanejos Mujeres">
+  <span style="display:flex;gap:8px;align-items:center"><a href="#dev" id="devTag" class="devtag" hidden>DEV</a><button class="sosbtn" data-act="sos" aria-label="Emergencia">SOS</button><button id="bAjustes" class="ico" aria-label="Ajustes">⚙</button></span>
+</header>
+
+<main id="view"></main>
+
+<nav class="tabs">
+  <a href="#salidas" data-t="salidas"><span>🚴</span>Salidas</a>
+  <a href="#mapa" data-t="mapa"><span>🗺</span>Mapa</a>
+  <a href="#bares" data-t="bares"><span>🥖</span>Almuerzos</a>
+  <a href="#cal" data-t="cal"><span>📅</span>Calendario</a>
+  <a href="#fotos" data-t="fotos"><span>📷</span>Fotos</a>
+  <a href="#club" data-t="club"><span>🏅</span>Club</a>
+</nav>
+
+<div id="sheet" class="sheet" role="dialog" aria-modal="true"><div class="pane" id="pane"></div></div>
+<div id="lb" class="lb"><img id="lbImg" alt=""><div id="lbCap" class="lbcap"></div><button id="lbX" aria-label="Cerrar">×</button></div>
+<div id="toast" class="toast" role="status"></div>
+
+<script src="config.js?v=1"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

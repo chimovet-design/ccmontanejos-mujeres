@@ -1,0 +1,66 @@
+# Tarea diaria del Club Ciclista Montanejos Mujeres:
+# - avisa de lluvia o viento fuerte para las salidas de mañana
+# - mantiene activo el proyecto gratuito de Supabase (se pausa tras 7 días sin uso)
+# - una vez al mes deja una marca para que GitHub no apague las tareas programadas
+name: Tarea diaria
+on:
+  schedule:
+    - cron: "13 17 * * *"   # todos los días, 18:13 en invierno / 19:13 en verano (hora de Madrid)
+    - cron: "2 18,19 * * *"  # víspera de cumpleaños: sale a las 20:00 de Madrid (invierno o verano)
+    - cron: "2 5,6 * * *"    # día del cumpleaños: sale a las 7:00 de Madrid (invierno o verano)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cumples:
+    if: github.event.schedule == '2 18,19 * * *' || github.event.schedule == '2 5,6 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cumpleaños (víspera 20:00 y día 7:00) y recordatorio de salidas de mañana (20:00)
+        run: |
+          H=$(TZ=Europe/Madrid date +%-H)
+          if [ "$H" -ge 20 ]; then M=vispera; elif [ "$H" -ge 7 ] && [ "$H" -lt 12 ]; then M=hoy; else echo "Aún no es la hora ($H h en Madrid)"; exit 0; fi
+          curl -s -X POST "https://gunxgprzuztvwilrhmay.supabase.co/functions/v1/avisar" \
+            -H "apikey: sb_publishable_uRpR2sjih5sOb74kqqUz6A_aSM9Jw3w" -H "Content-Type: application/json" \
+            -d "{\"tipo\":\"cumple\",\"momento\":\"$M\"}"
+          if [ "$M" = "vispera" ]; then
+            curl -s -X POST "https://gunxgprzuztvwilrhmay.supabase.co/functions/v1/avisar" \
+              -H "apikey: sb_publishable_uRpR2sjih5sOb74kqqUz6A_aSM9Jw3w" -H "Content-Type: application/json" \
+              -d '{"tipo":"recordatorio"}'
+            curl -s -X POST "https://gunxgprzuztvwilrhmay.supabase.co/functions/v1/avisar" \
+              -H "apikey: sb_publishable_uRpR2sjih5sOb74kqqUz6A_aSM9Jw3w" -H "Content-Type: application/json" \
+              -d '{"tipo":"plazos"}'
+            curl -s -X POST "https://gunxgprzuztvwilrhmay.supabase.co/functions/v1/avisar" \
+              -H "apikey: sb_publishable_uRpR2sjih5sOb74kqqUz6A_aSM9Jw3w" -H "Content-Type: application/json" \
+              -d '{"tipo":"viajeplazo"}'
+          fi
+  avisos:
+    if: github.event.schedule == '13 17 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aviso de lluvia y actividad en Supabase
+        run: |
+          for i in 1 2 3; do
+            CODE=$(curl -s -o r.txt -w "%{http_code}" -X POST "https://gunxgprzuztvwilrhmay.supabase.co/functions/v1/avisar" \
+              -H "apikey: sb_publishable_uRpR2sjih5sOb74kqqUz6A_aSM9Jw3w" -H "Content-Type: application/json" -d '{"tipo":"lluvia"}')
+            echo "Intento $i: HTTP $CODE $(cat r.txt)"
+            [ "$CODE" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "Supabase no responde: puede estar pausado. Entra en supabase.com para reactivarlo."; exit 1
+  marca-mensual:
+    if: github.event.schedule == '13 17 * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          MES=$(date -u +%Y-%m)
+          if ! grep -q "$MES" actividad.txt 2>/dev/null; then
+            echo "Última revisión automática: $(date -u +%Y-%m-%d)" > actividad.txt
+            git config user.name "ccm-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add actividad.txt; git commit -m "Revisión automática $MES"; git push
+            # Recordatorio mensual al móvil del desarrollador: abrir la app y revisar
+            curl -s -X POST "https://gunxgprzuztvwilrhmay.supabase.co/functions/v1/avisar" \
+              -H "apikey: sb_publishable_uRpR2sjih5sOb74kqqUz6A_aSM9Jw3w" -H "Content-Type: application/json" \
+              -d '{"tipo":"revision"}'
+          fi

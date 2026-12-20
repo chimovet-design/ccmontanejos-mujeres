@@ -1,0 +1,2 @@
+{"name":"Club Ciclista Montanejos Mujeres","short_name":"CCM Mujeres","description":"Salidas, almuerzos y fotos del Club Ciclista Montanejos Mujeres","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f9d3df","theme_color":"#f9d3df","lang":"es",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
