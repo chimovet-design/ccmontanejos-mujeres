@@ -34,9 +34,9 @@ async function api(path,opt={}){
   if(!r.ok){let t="";try{t=(await r.json()).message}catch(_){}throw new Error(t||("Error "+r.status))}
   if(r.status===204)return null;const tx=await r.text();return tx?JSON.parse(tx):null;
 }
-const ins=(t,row)=>api(t,{method:"POST",body:Object.assign({device:me.device},row),prefer:"return=representation"});
-const ups=(t,row)=>api(t,{method:"POST",body:Object.assign({device:me.device},row),prefer:"resolution=merge-duplicates,return=representation"});
-const upd=(t,id,row,key="id")=>api(t+"?"+key+"=eq."+encodeURIComponent(id),{method:"PATCH",body:row,prefer:"return=representation"});
+const ins=(t,row)=>conChispa(t,"ins",null,row,()=>api(t,{method:"POST",body:Object.assign({device:me.device},row),prefer:"return=representation"}));
+const ups=(t,row)=>conChispa(t,"ups",row.id,row,()=>api(t,{method:"POST",body:Object.assign({device:me.device},row),prefer:"resolution=merge-duplicates,return=representation"}));
+const upd=(t,id,row,key="id")=>conChispa(t,"upd",id,row,()=>api(t+"?"+key+"=eq."+encodeURIComponent(id),{method:"PATCH",body:row,prefer:"return=representation"}));
 const del=(t,id,key="id")=>api(t+"?"+key+"=eq."+encodeURIComponent(id),{method:"DELETE"});
 async function subir(bucket,blob,ext,type){
   const path=hoyISO()+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+"."+ext;
@@ -80,7 +80,7 @@ function indice(t,k){const arr=D[t]||[],c=IDXC.get(t+"|"+k);if(c&&c.arr===arr&&c
 const asis=id=>(indice("asistencias","salida_id").get(id)||[]).slice();
 const cancVistas=()=>{try{return JSON.parse(LS("ccmm-cancv")||"[]")}catch(e){return[]}};const marcaCanc=id=>{const v=cancVistas();if(!v.includes(id)){v.push(id);LS("ccmm-cancv",JSON.stringify(v.slice(-200)))}};const cancNueva=s=>s.estado==="cancelada"&&!cancVistas().includes(s.id);
 const almPendientes=()=>{let ok=[];try{ok=JSON.parse(LS("ccmm-almok")||"[]")}catch(e){}const ahora=Date.now();return D.salidas.filter(s=>s.estado!=="cancelada"&&!s.almuerzo_ok&&!ok.includes(s.id)&&(s.device===me.device||asis(s.id).some(a=>a.device===me.device&&a.estado==="voy"))&&(()=>{const t=new Date(s.fecha+"T"+((s.hora||"08:00").slice(0,5))+":00").getTime();return (ahora>t+4*3600e3||s.estado==="realizada")&&ahora<t+4*86400e3})()).slice(0,2)};
-const fijarAlm=async(sid,bar)=>{await api("rpc/fijar_almuerzo",{method:"POST",body:{p_sid:sid,p_bar:bar||""}});almHecho(sid);await recargar("salidas")};
+const fijarAlm=async(sid,bar)=>{await api("rpc/fijar_almuerzo",{method:"POST",body:{p_sid:sid,p_bar:bar||""}});almHecho(sid);await recargar("salidas");if(!bar)chispa([CHISPAS.sinalm])};
 function formBarRapido(sid){$("pane").innerHTML=`<h2>🥖 Bar nuevo</h2><p class="muted" style="margin-top:0">Se guarda en los bares del club y queda como almuerzo de esta salida.</p><form class="f" id="fBr"><label>Nombre del bar<input id="brN" required maxlength="80" placeholder="Bar Ejemplo"></label><label>Pueblo<input id="brP" required maxlength="60"></label><button type="button" class="btn sm" id="brAqui">📍 Estamos aquí (guardar la ubicación)</button><span class="muted" id="brU"></span><p class="err" id="brE"></p><div class="btns"><button type="button" class="btn" data-close>Volver</button><button class="btn p">Guardar</button></div></form>`;$("sheet").classList.add("on");
   let lat=null,lon=null;$("brAqui").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{lat=+p.coords.latitude.toFixed(6);lon=+p.coords.longitude.toFixed(6);$("brU").textContent="✓ Ubicación guardada"},()=>$("brE").textContent="No se pudo leer la ubicación.",{enableHighAccuracy:true,timeout:15000});
   $("fBr").onsubmit=async e=>{e.preventDefault();const nombre=$("brN").value.trim(),pueblo=$("brP").value.trim();const ya=D.bares.find(x=>x.nombre.toLowerCase()===nombre.toLowerCase()&&(!x.pueblo||x.pueblo.toLowerCase()===pueblo.toLowerCase()));
@@ -198,7 +198,7 @@ const en1920=()=>broma("⛰","¡Puerto al pasaporte!","Uno menos para tenerlos t
 const tocho=()=>broma("📜","¡Menudo testamento!","A ver quién se lo lee entero…","#5d4037");
 
 const aLaCama=()=>broma("🌙","¡A la cama, que mañana se madruga!","Que mañana hay salida y luego pasa lo que pasa 😴","#283593");
-const masVale=()=>broma("⏰","¡Más vale tarde que nunca!","Corre, que te esperan… o no 🏃","#ef6c00");
+const masVale=()=>Math.random()<.5?broma("⏰","¿Ahora te apuntas?","¡Pero si ya tenemos el culote puesto!","#ef6c00"):broma("⏰","¡Más vale tarde que nunca!","Corre, que te esperan… o no 🏃","#ef6c00");
 
 const pocoTiempo=x=>{if(!x||x.fecha!==hoyISO()||!x.hora)return false;const [h,mi]=x.hora.split(":").map(Number),t=new Date();t.setHours(h,mi||0,0,0);const d=t-Date.now();return d>0&&d<2*3600e3};
 function checkCama(){if(new Date().getHours()<23)return;const ma=isoOf(new Date(Date.now()+864e5));if(LS("ccmm-cama")===ma)return;if(D.salidas.some(x=>x.fecha===ma&&x.estado!=="cancelada"&&D.asistencias.some(a=>a.salida_id===x.id&&a.device===me.device&&a.estado==="voy"))){LS("ccmm-cama",ma);setTimeout(aLaCama,800)}}
@@ -207,7 +207,7 @@ const callao=()=>broma("🤐","Aquí se viene a pedalear, no a hablar","Tres com
 const pagaFornas=()=>{};
 const agostoTarde=(f,h)=>!!f&&f.slice(5,7)==="08"&&h>"08:00";
 const sinGps=()=>broma("🧭","¡Sin GPS como los de antes!","A la aventura, con mapa de papel y buena memoria 🗺","#00838f");
-const otraVez=()=>broma("🔁","¿Otra vez aquí?","Ya os conocen hasta el nombre del perro 🐶","#e08a00");
+const otraVez=()=>Math.random()<.5?broma("🍳","¡Otra vez el mismo bar!","Aquí ya os van a empadronar","#e08a00"):broma("🔁","¿Otra vez aquí?","Ya os conocen hasta el nombre del perro 🐶","#e08a00");
 const repiteBar=(id,excl)=>{if(!id)return false;const u=D.salidas.filter(x=>x.almuerzo_id&&x.estado!=="cancelada"&&x.id!==excl).sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,3);return u.length===3&&u.every(x=>x.almuerzo_id===id)};
 const kmBroma=v=>{v=+v||0;if(v>150)paliza();else if(v>90)guayabas()};
 const nadar=()=>unaVez("nadar",()=>broma("🏊","¿Pedalear o nadar?","Que la previsión dice agua… ☔","#1e6fd9"));
@@ -366,7 +366,7 @@ async function avisoGrupo(sid,motivo){const g=GRUPO.find(x=>x[0]===motivo);if(!g
   if(motivo!=="ok"&&!confirmar(g[1]+" ¿Avisar al grupo de que "+g[2].toLowerCase()+"?"))return;
   toast("Avisando al grupo…");let la=null,lo=null;try{const p=await Promise.race([posicion(),new Promise((_,ko)=>setTimeout(()=>ko(new Error("t")),9000))]);la=p[0];lo=p[1]}catch(_){}
   try{const r=await fetch(CFG.url+"/functions/v1/avisar",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.key,"x-club":me.club,"x-device":me.device},body:JSON.stringify({tipo:"grupo",salida_id:sid,motivo,nombre:me.nombre,lat:la,lon:lo,club:me.club,device:me.device})});const j=await r.json();
-    toast(j.enviados?"Aviso enviado a "+j.enviados+" compañera"+(j.enviados===1?"":"s"):"Aviso enviado. Ojo: nadie más del grupo tiene los avisos activados")}catch(_){toast("No se ha podido enviar. ¿Tienes cobertura?")}}
+    toast(j.enviados?"Aviso enviado a "+j.enviados+" compañera"+(j.enviados===1?"":"s"):"Aviso enviado. Ojo: nadie más del grupo tiene los avisos activados");if(motivo==="pinchazo"&&j.enviados)chispa([CHISPAS.pinchazo],3200)}catch(_){toast("No se ha podido enviar. ¿Tienes cobertura?")}}
 
 /* ---------- reto del mes entre todas ---------- */
 const MESN=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -600,7 +600,7 @@ function vSalida(id){
   h+=`<div class="btns"><button class="btn" data-act="ics">Añadir al calendario</button><button class="btn" data-act="wa">Compartir por WhatsApp</button></div>`;
   if(puedo(s))h+=`<div class="btns" style="margin-top:8px"><button class="btn" data-act="editar">Editar</button>${s.estado!=="cancelada"?`<button class="btn r" data-act="cancelar">Cancelar salida</button>`:`<button class="btn" data-act="reactivar">Reactivar</button>`}<button class="btn r" data-act="borrar">Borrar</button></div>`;
   $("view").innerHTML=h;$("view").dataset.sid=s.id;
-  meteo(s).then(R=>{const e=$("wx");if(e)e.innerHTML=htmlMeteo(R,s)});
+  meteo(s).then(R=>{const e=$("wx");if(e)e.innerHTML=htmlMeteo(R,s)});if(CHVISTA!==id){CHVISTA=id;setTimeout(()=>chispaTiempo(s),1200)}
   if(s.gpx_url||s.lat){mapa=nuevoMapa($("mapS"),[s.lat||MONTANEJOS[0],s.lon||MONTANEJOS[1]],12);
     if(s.gpx_url)gpx(s.gpx_url).then(g=>{if(!g||!g.pts.length||!mapa)return;const ln=L.polyline(g.pts.map(p=>[p[0],p[1]]),{color:m.c,weight:4}).addTo(mapa);mapa.fitBounds(ln.getBounds(),{padding:[16,16]});L.marker(g.pts[0].slice(0,2),{icon:pin("#161a14","Salida")}).addTo(mapa);perfil($("prof"),g.pts)});
     [b,c].filter(x=>x&&x.lat).forEach(x=>L.marker([x.lat,x.lon],{icon:pin(x.tipo==="cerveza"?"#e8a317":m.c,x.tipo==="cerveza"?"Cerveza":"Almuerzo")}).addTo(mapa));
@@ -808,6 +808,61 @@ function formBar(b,ll){
     if(D.bares.some(x=>"descanso" in x))row.descanso=[...document.querySelectorAll(".diasdesc input:checked")].map(x=>x.value).join(",")||null;
     try{if(b)await upd("bares",b.id,row);else{if(D.bares.some(x=>x.nombre.toLowerCase()===row.nombre.toLowerCase())){$("bErr").textContent="Ese sitio ya está en la lista.";return}await ins("bares",{...row,autor:me.nombre})}cerrar();await recargar("bares");toast("Sitio guardado")}catch(err){$("bErr").textContent=err.message}};
 }
+
+/* ---------- bromas del grupo: cada una como mucho una vez por semana y tres al día en cada móvil ---------- */
+const CH=(k,e,t,x,col="#c2256e")=>({k,e,t,x,col});
+const CHISPAS={
+  cafe:CH("cafe","☕","¿Esto es una ruta…","…o la excusa para el almuerzo?"),
+  llano:CH("llano","⛰️","«Es casi todo llano»","Dijo la que la propuso"),
+  duda:CH("duda","🤔","Voy, no voy, quizá…","Aclárate, que hay que reservar mesa"),
+  viento:CH("viento","💨","Hoy el viento da de cara a la ida","Y a la vuelta, también"),
+  ultima:CH("ultima","🏠","¡Por fin!","Ya íbamos a repartirnos tu bici"),
+  soloalm:CH("soloalm","🥖","¿Vienes solo a almorzar?","Te entendemos perfectamente"),
+  chofer:CH("chofer","🚗","¡Ya tenemos chófer!","¿Pones tú la música o votamos?"),
+  una:CH("una","⭐","¿Una estrella?","¿La ruta o las piernas?"),
+  reportera:CH("reportera","📸","¿Pero tú has pedaleado…","…o has ido de reportera?"),
+  primera:CH("primera","🥇","¡La primera!","Ahora no vale rajarse"),
+  calles:CH("calles","🐓","A esa hora…","…no están puestas ni las calles"),
+  vermut:CH("vermut","😴","¿A esas horas?","Eso ya es el vermut"),
+  vuelta:CH("vuelta","🚴‍♀️","Esto ya no es una salida","¡Es La Vuelta!"),
+  repe:CH("repe","🔁","¿Otra vez esta ruta?","Ya se la sabe hasta la bici"),
+  ayuno:CH("ayuno","🥲","¿Sin almuerzo?","¿Y entonces a qué vamos?"),
+  hora:CH("hora","🕗","¿Otra vez cambiando la hora?","Alguna llegará ayer"),
+  gazpacho:CH("gazpacho","🥵","Hoy el bidón…","…mejor de gazpacho"),
+  lavar:CH("lavar","🌧️","La bici ya la lavas otro día","¿No?"),
+  lista:CH("lista","📝","¿Eso es un bocadillo…","…o la lista de la compra?"),
+  sinalm:CH("sinalm","😱","¿Que no habéis almorzado?","Esto hay que hablarlo"),
+  camarero:CH("camarero","🤤","¡Cinco estrellas!","¿Al bar o al camarero?"),
+  pinchazo:CH("pinchazo","🔧","Tranquila","Una arregla y cinco opinan"),
+  vestiros:CH("vestiros","🐌","Salida hecha","Habéis tardado más en vestiros"),
+  cinco:CH("cinco","🤥","¿Cinco estrellas?","Arriba del puerto no decías eso"),
+  diez:CH("diez","🏅","¡Diez salidas!","Ya puedes quejarte con autoridad"),
+  vende:CH("vende","💸","¿Vendes algo?","Eso es que viene bici nueva"),
+  votad:CH("votad","🗳️","Votad lo que queráis…","…que luego haremos lo de siempre")};
+const chMem=()=>{try{return JSON.parse(LS("ccmm-chispas")||"{}")}catch(_){return{}}};
+function chispa(cs,ms=900){setTimeout(()=>{try{if(document.querySelector(".desmayo")||CAIDA.alarma)return;const m=chMem(),hoy=hoyISO(),ahora=Date.now();if((m.dia===hoy?m.n:0)>=3)return;
+  const ok=cs.filter(c=>c&&(c.k==="diez"?!m[c.k]:!(ahora-(m[c.k]||0)<7*864e5)));if(!ok.length)return;const c=ok[Math.floor(Math.random()*ok.length)];
+  m.n=(m.dia===hoy?m.n:0)+1;m.dia=hoy;m[c.k]=ahora;LS("ccmm-chispas",JSON.stringify(m));broma(c.e,c.t,c.x,c.col,2800)}catch(_){}},ms)}
+const CAMBIOS={},FOTOSR=[];let CHVISTA=null;
+const CHTAB=new Set(["salidas","asistencias","lista_apuntados","valoraciones","fotos","resenas","material","votaciones"]);
+async function conChispa(t,modo,id,row,f){if(!CHTAB.has(t))return f();let antes=null;try{antes=id?{...((D[t]||[]).find(x=>x.id===id)||{})}:null}catch(_){}const r=await f();try{queChispa(t,modo,id,row,antes||{})}catch(_){}return r}
+function queChispa(t,modo,id,row,antes){const c=[],H=CHISPAS;let ms=900;
+  if(t==="salidas"&&modo==="ins"&&!row.fija_id){const km=+row.km||+(ruta(row.ruta_id)?.km)||0;if(km>0&&km<30)c.push(H.cafe);if(row.hora&&row.hora<"07:30")c.push(H.calles);if(row.hora&&row.hora>="10:00")c.push(H.vermut);if(sinAlm(row))c.push(H.ayuno);if(row.ruta_id&&D.salidas.filter(s=>s.ruta_id===row.ruta_id&&s.estado!=="cancelada"&&s.titulo!==undefined).length>=2)c.push(H.repe)}
+  if(t==="salidas"&&modo==="upd"){if(row.hora&&antes.hora&&row.hora.slice(0,5)!==antes.hora.slice(0,5))c.push(H.hora);if(+row.km_real>0&&+row.km_real<20&&+antes.km_real!==+row.km_real)c.push(H.vestiros)}
+  if(t==="asistencias"&&row.device===undefined){const s=D.salidas.find(x=>x.id===row.salida_id);if(!s)return;const voy=asis(s.id).filter(a=>a.estado==="voy"&&a.device!==me.device),nueva=row.estado==="voy"&&antes.estado!=="voy";
+    if(antes.estado!==row.estado){CAMBIOS[s.id]=(CAMBIOS[s.id]||0)+1;if(CAMBIOS[s.id]===3)return chispa([H.duda],700)}
+    if("en_casa" in row){if(row.en_casa&&voy.length&&voy.every(a=>a.en_casa))c.push(H.ultima);if(row.en_casa&&hechas()>=10)c.push(H.diez)}
+    else if(nueva){if(voy.length===7)c.push(H.vuelta);else{if(s.device!==me.device&&!voy.some(a=>a.device!==s.device))c.push(H.primera);if(+s.desnivel>1500&&s.device!==me.device)c.push(H.llano)}}
+    if(row.coche&&+row.plazas_coche>=3&&!(antes.coche&&+antes.plazas_coche>=3))c.unshift(H.chofer)}
+  if(t==="lista_apuntados"){const sid=String(row.lista_id).startsWith("sal-")?String(row.lista_id).slice(4):D.listas.find(l=>l.id===row.lista_id)?.salida_id;if(sid&&!antes.id&&!asis(sid).some(a=>a.device===me.device&&a.estado==="voy"))c.push(H.soloalm);if((row.pedido||"").length>60)c.push(H.lista)}
+  if(t==="valoraciones"){if(+row.nota===1)c.push(H.una);if(+row.nota===5)c.push(H.cinco);if(hechas()>=10)c.push(H.diez)}
+  if(t==="resenas"&&+row.almuerzo===5&&(!row.trato||+row.trato===5))c.push(H.camarero);
+  if(t==="fotos"&&modo==="ins"){const a=Date.now();FOTOSR.push(a);if(FOTOSR.filter(x=>a-x<18e4).length===5){c.push(H.reportera);ms=2500}}
+  if(t==="material"&&modo==="ins"&&row.tipo==="Vendo")c.push(H.vende);
+  if(t==="votaciones"&&modo==="ins")c.push(H.votad);
+  if(c.length)chispa(c,ms)}
+const hechas=()=>D.salidas.filter(s=>s.estado!=="cancelada"&&(s.fecha<hoyISO()||s.fecha===hoyISO()&&acabada(s)||s.estado==="realizada")&&asis(s.id).some(a=>a.device===me.device&&a.estado==="voy")).length;
+async function chispaTiempo(s){if(!s||s.estado==="cancelada"||s.fecha<hoyISO()||acabada(s))return;try{const R=await meteo(s);if(!R||R.fuera||R.c>=95||R.r>=60||location.hash!=="#salida-"+s.id)return;const c=[];if(R.p>60)c.push(CHISPAS.lavar);if(R.r>40)c.push(CHISPAS.viento);if(R.tmax>34)c.push(CHISPAS.gazpacho);if(c.length)chispa(c,600)}catch(_){}}
 
 /* ---------- he llegado a casa ---------- */
 const iniSal=s=>{const d=parseD(s.fecha),[h,m]=(s.hora||"08:00").split(":").map(Number);d.setHours(h,m||0,0,0);return d.getTime()};
