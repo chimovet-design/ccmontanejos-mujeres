@@ -331,3 +331,4 @@ html.grande #view,html.grande header,html.grande .pane{zoom:1.18}
 .pushban{background:#eaf2ff;border:1px solid #a9c4f0;border-radius:14px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;font-size:14.5px}.pushban span{font-size:13px;color:#3b4a63}.pushban .btn{flex:1}
 
 .item.hec{background:#eef0ec;border-color:#dde1d8}.item.hec .grow,.item.hec .t{color:#7a7f76}.item.hec .badge,.item.hec .av{filter:grayscale(1);opacity:.6}.item.hec>div:last-child{color:#8a8f86!important}.hecb{display:inline-block;background:#d9ddd5;color:#555;border-radius:8px;padding:1px 6px;font-size:10.5px;margin-bottom:3px}
+.item.hec{opacity:.55;cursor:pointer}.item.hec:active{opacity:.8}

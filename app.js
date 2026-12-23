@@ -10,7 +10,7 @@ const isoOf=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+St
 const parseD=f=>{const[y,m,d]=f.split("-").map(Number);return new Date(y,m-1,d)};
 const fDia=f=>{const s=parseD(f).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"short"});return s[0].toUpperCase()+s.slice(1)};
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-const MOD={Carretera:{c:"#72b43a",logo:"logo-carretera.png"}};
+const MOD={Carretera:{c:"#72b43a",logo:"logo-carretera.png?v=3"}};
 const MONTANEJOS=[40.0683,-0.5227];
 const MATERIAL=["Herramienta","Cámaras","Botiquín","Bomba","Luces","Cadena/eslabón"];
 const CLUB_CONSTITUIDO=false;
@@ -514,7 +514,7 @@ window.addEventListener("hashchange",route);
 
 /* ---------- vistas: salidas ---------- */
 let filtroMod="Todas";
-function badge(mod,size=46){const m=MOD[mod]||MOD.Carretera;return `<div class="badge" style="width:${size}px;height:${size}px"><img src="${m.logo}" alt="${esc(mod)}"></div>`}
+function badge(mod,size=46){const m=MOD[mod]||MOD.Carretera;return `<div class="badge" style="width:${size}px;height:${size}px"><img src="${m.logo}" alt="${esc(mod)}" onerror="if(!this.dataset.r){this.dataset.r=1;this.src=this.src.split('?')[0]+'?r='+Date.now()}"></div>`}
 let SALTOK=0;
 function ideasCarr(){const xs=rutasOrd().filter(deCarr);if(!xs.length)return "";const d=Math.floor(Date.now()/6048e5)%xs.length,el=xs.slice(d).concat(xs.slice(0,d)).slice(0,3).sort((a,b)=>(+a.km||0)-(+b.km||0));
   return `<div class="row sp" style="align-items:baseline"><div class="lbl">Ideas de carretera</div><a href="#rutas" style="font-size:13px;color:var(--gd);font-weight:600;text-decoration:none">Ver todas ›</a></div>${el.map(x=>{const b=bar(x.almuerzo_id);return `<div class="item idea">${badge("Carretera",44)}<div class="grow"><div class="t">${esc(x.nombre)}</div><div class="muted">${[x.km?esc(x.km)+" km":"",x.desnivel?esc(x.desnivel)+" m":"",b?"🥖 "+esc(b.nombre):""].filter(Boolean).join(" · ")}</div></div><button class="btn sm p" data-usar="${esc(x.id)}">Salir</button></div>`}).join("")}`}
